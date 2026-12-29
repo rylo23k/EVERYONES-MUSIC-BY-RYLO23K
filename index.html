@@ -1,13 +1,14 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080b09">
-  <title>EVERYONE'S MUSIC</title>
-  <meta name="description" content="Create, organize and discover music with EVERYONE'S MUSIC, owned by RYLO23K.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d09">
+  <title>EVERYONE'S MUSIC — Owned by RYLO23K</title>
+  <meta name="description" content="Create, record, arrange and discover music with EVERYONE'S MUSIC.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -26,26 +27,31 @@
         <button class="primary full" id="authSubmit" type="submit">Sign in</button>
       </form>
       <p id="authStatus" class="status" aria-live="polite"></p>
-      <p class="auth-switch"><span id="authPrompt">New here?</span> <button id="authMode" class="text-button" type="button">Create an account</button></p>
+      <p class="auth-switch"><span id="authPrompt">New here?</span>
+        <button id="authMode" class="text-button" type="button">Create an account</button>
+      </p>
       <p class="tiny">An independent music platform owned by RYLO23K.</p>
     </div>
   </div>
 
   <div id="app" class="app hidden">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-page="home"><span class="brand-mark small">E<span>M</span></span><span>EVERYONE'S<br>MUSIC</span></a>
+      <a class="brand" href="#" data-page="home">
+        <span class="brand-mark small">E<span>M</span></span>
+        <span>EVERYONE'S<br>MUSIC</span>
+      </a>
       <div class="side-label">WORKSPACE</div>
       <nav class="navigation">
-        <button class="nav-item active" data-page="home"><span>⌂</span> Home</button>
-        <button class="nav-item" data-page="studio"><span>♫</span> Studio</button>
-        <button class="nav-item" data-page="discover"><span>◎</span> Discover</button>
-        <button class="nav-item" data-page="library"><span>▤</span> My Library</button>
-        <button class="nav-item" data-page="profile"><span>◉</span> My Profile</button>
+        <button class="nav-item active" data-page="home">⌂　Home</button>
+        <button class="nav-item" data-page="studio">♫　Studio</button>
+        <button class="nav-item" data-page="discover">◎　Discover</button>
+        <button class="nav-item" data-page="library">▤　My Library</button>
+        <button class="nav-item" data-page="profile">◉　My Profile</button>
       </nav>
       <div class="side-label">YOUR ACCOUNT</div>
       <nav class="navigation">
-        <button class="nav-item" data-page="membership"><span>✦</span> Music+</button>
-        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+        <button class="nav-item" data-page="membership">✦　Music+</button>
+        <button class="nav-item" data-page="settings">⚙　Settings</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="user-mini">
@@ -93,9 +99,7 @@
           <div><p class="eyebrow">YOUR WORK</p><h3>Recent projects</h3></div>
           <button class="outline" data-page="library">View library →</button>
         </div>
-        <div id="homeProjects" class="project-grid">
-          <div class="empty-state">Your projects will appear here.</div>
-        </div>
+        <div id="homeProjects" class="project-grid"></div>
         <div class="quick-grid">
           <button class="quick-card" data-page="studio"><span>♫</span><strong>Start recording</strong><small>Capture an idea</small></button>
           <button class="quick-card" data-page="library"><span>▤</span><strong>My library</strong><small>See your projects</small></button>
@@ -104,38 +108,76 @@
       </section>
 
       <section class="page" id="page-studio">
-        <div class="section-heading">
+        <div class="section-heading studio-heading">
           <div><p class="eyebrow">CREATE YOUR SOUND</p><h3>Music Studio</h3></div>
-          <span class="pill">BETA STUDIO</span>
+          <span class="pill">MULTITRACK STUDIO</span>
         </div>
-        <div class="panel studio-panel">
-          <label for="projectName">Project name</label>
-          <input id="projectName" type="text" placeholder="Name your next track">
-          <div class="studio-screen">
-            <div class="studio-top"><span>YOUR AUDIO WORKSPACE</span><span id="audioState">READY</span></div>
-            <div class="waveform" id="waveform">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+
+        <div class="studio-shell">
+          <div class="studio-projectbar">
+            <div>
+              <label for="projectName">PROJECT NAME</label>
+              <input id="projectName" value="Untitled Project" placeholder="Name your song">
             </div>
-            <p id="audioName">Import audio to begin, or record a new idea.</p>
+            <div class="studio-settings">
+              <label>BPM<input id="bpm" type="number" min="40" max="240" value="120"></label>
+              <label>KEY
+                <select id="songKey">
+                  <option>C</option><option>C#</option><option>D</option><option>D#</option>
+                  <option>E</option><option>F</option><option>F#</option><option>G</option>
+                  <option>G#</option><option>A</option><option>A#</option><option>B</option>
+                </select>
+              </label>
+              <label>TIME
+                <select id="timeSignature"><option>4/4</option><option>3/4</option><option>6/8</option><option>2/4</option></select>
+              </label>
+              <label class="check-label"><input id="metronome" type="checkbox"> Metronome</label>
+            </div>
           </div>
-          <div class="studio-actions">
-            <label class="primary file-button">＋ Import audio<input type="file" id="audioFile" accept="audio/*" hidden></label>
-            <button class="outline" id="recordBtn">● Record microphone</button>
-            <button class="outline" id="playBtn">▶ Play</button>
-            <button class="outline" id="stopBtn">■ Stop</button>
+
+          <div class="transport-bar">
+            <div class="transport-buttons">
+              <button id="playBtn" class="transport-main">▶</button>
+              <button id="pauseBtn" class="transport-button">Ⅱ</button>
+              <button id="stopBtn" class="transport-button">■</button>
+              <button id="recordBtn" class="record-button">● Record</button>
+            </div>
+            <div class="time-display" id="timeDisplay">00:00.0</div>
+            <div class="transport-right">
+              <label class="upload-button">＋ Import audio<input id="audioFile" type="file" accept="audio/*" multiple hidden></label>
+              <button id="addTrack" class="outline">＋ Track</button>
+              <button id="saveProject" class="primary">Save project</button>
+            </div>
           </div>
-          <audio id="player" controls></audio>
-          <div class="record-note">Microphone recordings are temporary in this browser. Download your audio separately to keep it.</div>
-          <div class="section-heading save-heading">
-            <div><h3>Save project</h3><p class="muted">Save the project name to your private library.</p></div>
-            <button class="primary" id="saveProject">Save project</button>
+
+          <div class="studio-workarea">
+            <div class="track-column">
+              <div class="track-column-head">TRACKS <span id="trackCount">1</span></div>
+              <div id="trackList"></div>
+            </div>
+            <div class="timeline-column">
+              <div class="timeline-scroll" id="timelineScroll">
+                <div class="timeline-inner" id="timelineInner">
+                  <div class="ruler" id="ruler"></div>
+                  <div id="timelineTracks"></div>
+                  <div class="playhead" id="playhead"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-bottom">
+            <div class="zoom-controls">
+              <span>ZOOM</span>
+              <button id="zoomOut" class="outline">−</button>
+              <input id="zoom" type="range" min="60" max="220" value="100">
+              <button id="zoomIn" class="outline">＋</button>
+            </div>
+            <span class="muted small-text">Select a track, then import audio or record.</span>
           </div>
           <p id="studioStatus" class="status" aria-live="polite"></p>
         </div>
-        <p class="muted small-text">Studio beta: this version supports one imported or recorded audio file at a time. It is not yet a full multitrack DAW.</p>
+        <p class="fine">Studio note: audio clips are handled in your browser. This version provides basic multitrack arranging and playback; it does not yet provide cloud audio storage, professional effects, or a complete mastering engine.</p>
       </section>
 
       <section class="page" id="page-discover">
@@ -144,16 +186,14 @@
         <div class="panel">
           <div class="feature-icon">◎</div>
           <h3>Community is coming together.</h3>
-          <p class="muted">Artist feeds, public tracks, likes, comments and following will be added when the community database and audio publishing are ready.</p>
+          <p class="muted">Artist feeds, public tracks, likes, comments and following are planned for a future update.</p>
         </div>
       </section>
 
       <section class="page" id="page-library">
         <p class="eyebrow">YOUR CREATIONS</p>
         <h3>My Library</h3>
-        <div id="libraryProjects" class="project-grid">
-          <div class="empty-state">Loading your projects...</div>
-        </div>
+        <div id="libraryProjects" class="project-grid"></div>
       </section>
 
       <section class="page" id="page-profile">
@@ -200,17 +240,17 @@
         <div class="panel">
           <h3>Planned Music+ benefits</h3>
           <ul class="benefit-list">
-            <li>Advanced artist tools</li>
-            <li>Expanded sound and instrument library</li>
-            <li>More project storage</li>
-            <li>Advanced mixing and mastering features</li>
+            <li>Advanced artist tools</li><li>Expanded sound library</li>
+            <li>More project storage</li><li>Advanced mixing tools</li>
             <li>Artist profile extras and insights</li>
           </ul>
           <button class="primary" disabled>Membership coming soon</button>
         </div>
       </section>
 
-      <footer>EVERYONE'S MUSIC · OWNED BY RYLO23K · <a href="mailto:a.legendneversfail6@gmail.com">Contact support</a></footer>
+      <footer>EVERYONE'S MUSIC · OWNED BY RYLO23K ·
+        <a href="mailto:a.legendneversfail6@gmail.com">Contact support</a>
+      </footer>
     </main>
   </div>
 
