@@ -1,227 +1,136 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="EVERYONE'S MUSIC — create, share, and discover music.">
-<title>EVERYONE'S MUSIC</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b09">
+  <title>EVERYONE'S MUSIC</title>
+  <meta name="description" content="Create, organize and discover music with EVERYONE'S MUSIC, owned by RYLO23K.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">E<span>M</span></div>
+      <p class="eyebrow">YOUR MUSIC. YOUR WORLD.</p>
+      <h1>EVERYONE'S<br><span>MUSIC</span></h1>
+      <p class="muted">Create. Record. Discover. Connect.</p>
+      <form id="authForm">
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="you@example.com" required autocomplete="email">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="At least 6 characters" minlength="6" required autocomplete="current-password">
+        <button class="primary full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <p id="authStatus" class="status" aria-live="polite"></p>
+      <p class="auth-switch"><span id="authPrompt">New here?</span> <button id="authMode" class="text-button" type="button">Create an account</button></p>
+      <p class="tiny">An independent music platform owned by RYLO23K.</p>
+    </div>
+  </div>
 
-<header class="top">
-<a class="brand" href="#home"><span class="mark">E</span><span>EVERYONE'S <b>MUSIC</b></span></a>
-<nav>
-<a href="#studio">Studio</a>
-<a href="#community">Discover</a>
-<a href="#membership">Membership</a>
-</nav>
-<div class="nav-actions">
-<button class="ghost" id="loginOpen">Log in</button>
-<button class="primary" id="signupOpen">Create account</button>
-</div>
-<button class="menu" id="menuBtn">☰</button>
-</header>
+  <div id="app" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="home"><span class="brand-mark small">E<span>M</span></span><span>EVERYONE'S<br>MUSIC</span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="navigation">
+        <button class="nav-item active" data-page="home"><span>⌂</span> Home</button>
+        <button class="nav-item" data-page="studio"><span>♫</span> Studio</button>
+        <button class="nav-item" data-page="discover"><span>◎</span> Discover</button>
+        <button class="nav-item" data-page="library"><span>▤</span> My Library</button>
+        <button class="nav-item" data-page="profile"><span>◉</span> My Profile</button>
+      </nav>
+      <div class="side-label">YOUR ACCOUNT</div>
+      <nav class="navigation">
+        <button class="nav-item" data-page="membership"><span>✦</span> Music+</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-mini"><div class="avatar" id="sideAvatar">M</div><div class="user-mini-text"><strong id="sideName">My account</strong><small id="sideEmail">Signed in</small></div></div>
+        <button id="signOut" class="logout">Sign out ↗</button>
+      </div>
+    </aside>
 
-<main id="home">
+    <main class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="menu-button" aria-label="Open menu">☰</button>
+        <div><span class="eyebrow">YOUR CREATIVE SPACE</span><h2 id="pageTitle">Home</h2></div>
+        <div class="top-right"><span class="online-dot"></span><span class="muted small-text">Your workspace</span><div class="avatar" id="topAvatar">M</div></div>
+      </header>
 
-<section class="hero">
-<div class="hero-copy">
-<div class="eyebrow"><span class="pulse"></span> YOUR SOUND. YOUR WORLD.</div>
-<h1>Make music.<br><em>Share it with everyone.</em></h1>
-<p>Create tracks, build your sound, and share your music with a worldwide community. Start for free. Upgrade only when you want more artist tools.</p>
-<div class="hero-actions">
-<a class="primary linkbtn" href="#studio">Open the studio</a>
-<a class="textlink" href="#membership">Explore membership <span>↗</span></a>
-</div>
-<div class="proof">
-<span>● Free to start</span>
-<span>● Your music, your projects</span>
-<span>● Built for artists</span>
-</div>
-</div>
-<div class="hero-art">
-<div class="orb orb1"></div>
-<div class="orb orb2"></div>
-<div class="visual-card">
-<div class="visual-top"><span>NOW CREATING</span><span class="live">● READY</span></div>
-<div class="bars" aria-label="Decorative audio waveform"></div>
-<div class="track">
-<span class="track-icon">♫</span>
-<div><b>Your next track</b><small>New project · 00:00</small></div>
-<span class="play">▶</span>
-</div>
-<div class="mini-piano">
-<i></i><i></i><i></i><i></i><i></i><i></i>
-<i></i><i></i><i></i><i></i><i></i><i></i>
-</div>
-</div>
-<div class="floating f1">✦ CREATE</div>
-<div class="floating f2">♫ SHARE YOUR SOUND</div>
-</div>
-</section>
+      <section class="page active" id="page-home">
+        <div class="welcome-panel">
+          <div><p class="eyebrow">WELCOME TO YOUR WORKSPACE</p><h1>Make something<br><span>that moves people.</span></h1><p class="muted">Your next song starts here.</p><button class="primary" data-page="studio">＋ Open Studio</button></div>
+          <div class="welcome-art"><div class="sound-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>CREATE YOUR SOUND</span></div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR WORK</p><h3>Recent projects</h3></div><button class="outline" data-page="library">View library →</button></div>
+        <div id="homeProjects" class="project-grid"><div class="empty-state">Your projects will appear here.</div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-page="studio"><span>♫</span><strong>Start recording</strong><small>Capture an idea</small></button>
+          <button class="quick-card" data-page="library"><span>▤</span><strong>My library</strong><small>See your projects</small></button>
+          <button class="quick-card" data-page="profile"><span>◉</span><strong>Your artist profile</strong><small>Customize your page</small></button>
+        </div>
+      </section>
 
-<section class="ticker">
-<span>CREATE WITHOUT LIMITS</span><b>✳</b>
-<span>YOUR MUSIC BELONGS HERE</span><b>✳</b>
-<span>MADE FOR EVERYONE</span>
-</section>
+      <section class="page" id="page-studio">
+        <div class="section-heading"><div><p class="eyebrow">CREATE YOUR SOUND</p><h3>Music Studio</h3></div><span class="pill">BETA STUDIO</span></div>
+        <div class="panel studio-panel">
+          <label for="projectName">Project name</label>
+          <input id="projectName" type="text" placeholder="Name your next track">
+          <div class="studio-screen"><div class="studio-top"><span>YOUR AUDIO WORKSPACE</span><span id="audioState">READY</span></div><div class="waveform" id="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="audioName">Import audio to begin, or record a new idea.</p></div>
+          <div class="studio-actions">
+            <label class="primary file-button">＋ Import audio<input type="file" id="audioFile" accept="audio/*" hidden></label>
+            <button class="outline" id="recordBtn">● Record microphone</button>
+            <button class="outline" id="playBtn">▶ Play</button>
+            <button class="outline" id="stopBtn">■ Stop</button>
+          </div>
+          <audio id="player" controls></audio>
+          <div class="record-note" id="recordStatus">Microphone recording is stored temporarily in this browser. Save your audio file separately.</div>
+          <div class="section-heading save-heading"><div><h3>Save project</h3><p class="muted">Save the project name to your private library.</p></div><button class="primary" id="saveProject">Save project</button></div>
+          <p id="studioStatus" class="status" aria-live="polite"></p>
+        </div>
+        <p class="muted small-text">Studio beta: this version supports one imported or recorded audio file at a time. It is not yet a full multitrack DAW.</p>
+      </section>
 
-<section class="section" id="studio">
-<div class="section-head">
-<div>
-<div class="eyebrow">THE CREATIVE SPACE</div>
-<h2>Your studio starts here.</h2>
-</div>
-<p>Bring in audio, record ideas, layer tracks, and shape your sound. This first studio build is a browser-based starting point.</p>
-</div>
+      <section class="page" id="page-discover">
+        <p class="eyebrow">FIND YOUR NEXT SOUND</p><h3>Discover</h3>
+        <div class="panel"><div class="feature-icon">◎</div><h3>Community is coming together.</h3><p class="muted">Artist feeds, public tracks, likes, comments and following will be added when the community database and audio publishing are ready.</p></div>
+      </section>
 
-<div class="studio-panel">
-<div class="studio-toolbar">
-<div><span class="dot"></span><b>MY STUDIO</b><small>LOCAL DEMO SESSION</small></div>
-<button class="small" id="newProject">＋ New project</button>
-</div>
-<div class="studio-content">
-<aside class="track-list">
-<div class="track-label">TRACKS <span id="trackCount">1</span></div>
-<div class="track-row active">
-<span class="track-color"></span>
-<div><b>Audio track 1</b><small>Ready for audio</small></div>
-<span>•••</span>
-</div>
-<button class="add-track" id="addTrack">＋ Add track</button>
-</aside>
-<div class="timeline">
-<div class="timeline-top">
-<span>Untitled project</span>
-<div>
-<button class="transport" id="playBtn">▶ Play</button>
-<button class="transport" id="stopBtn">■ Stop</button>
-</div>
-</div>
-<div class="ruler">
-<span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span>
-</div>
-<div class="wave-wrap">
-<canvas id="wave" width="900" height="125"></canvas>
-<div class="empty-wave" id="waveHint">Import an audio file to see its waveform</div>
-</div>
-<div class="tools">
-<label class="upload">＋ Import audio<input type="file" id="audioFile" accept="audio/*"></label>
-<button id="recordBtn" class="transport">● Record mic</button>
-<button id="exportBtn" class="transport">↓ Export project info</button>
-</div>
-<audio id="player" controls hidden></audio>
-</div>
-</div>
-</div>
-<p class="note">Studio note: this starter includes basic audio importing and playback. Full multitrack editing, professional autotune, mastering, MIDI editing, cloud projects, and live collaboration are later build stages.</p>
-</section>
+      <section class="page" id="page-library">
+        <p class="eyebrow">YOUR CREATIONS</p><h3>My Library</h3>
+        <div id="libraryProjects" class="project-grid"><div class="empty-state">Loading your projects...</div></div>
+      </section>
 
-<section class="section community" id="community">
-<div class="section-head">
-<div>
-<div class="eyebrow">THE WORLDWIDE COMMUNITY</div>
-<h2>Every sound has a place.</h2>
-</div>
-<p>Discover artists, share your releases, and build your audience. Public publishing will be enabled after accounts and secure media storage are connected.</p>
-</div>
-<div class="community-grid">
-<article class="feature">
-<div class="feature-icon">↗</div>
-<h3>Share your music</h3>
-<p>Prepare public artist pages and song releases.</p>
-<span class="tag">COMING IN ACCOUNT SETUP</span>
-</article>
-<article class="feature">
-<div class="feature-icon">◎</div>
-<h3>Find your people</h3>
-<p>Follow artists and discover new sounds across genres.</p>
-<span class="tag">COMMUNITY ROADMAP</span>
-</article>
-<article class="feature">
-<div class="feature-icon">⌁</div>
-<h3>Keep your work safe</h3>
-<p>Private projects, account access controls, and protected media storage.</p>
-<span class="tag">BACKEND REQUIRED</span>
-</article>
-</div>
-</section>
+      <section class="page" id="page-profile">
+        <p class="eyebrow">YOUR ARTIST IDENTITY</p><h3>My Profile</h3>
+        <div class="panel profile-panel">
+          <div class="profile-avatar" id="profileAvatar">M</div>
+          <form id="profileForm">
+            <label for="artistName">Artist name</label><input id="artistName" maxlength="40" placeholder="Your artist name">
+            <label for="artistBio">Bio</label><textarea id="artistBio" maxlength="300" rows="4" placeholder="Tell people about your music..."></textarea>
+            <button class="primary" type="submit">Save profile</button>
+          </form>
+          <p id="profileStatus" class="status"></p>
+        </div>
+      </section>
 
-<section class="membership" id="membership">
-<div class="member-copy">
-<div class="eyebrow">OPTIONAL ARTIST TOOLS</div>
-<h2>More tools for<br><em>your next level.</em></h2>
-<p>Creating music stays free. EVERYONE'S MUSIC+ is an optional membership for artists who want expanded creative tools.</p>
-<div class="member-points">
-<span>✓ Free creation stays free</span>
-<span>✓ Upgrade only if you want to</span>
-<span>✓ Cancel your membership anytime</span>
-</div>
-</div>
-<div class="price-card">
-<div class="price-top">
-<span class="crown">✦</span>
-<span class="tag premium">MEMBERSHIP</span>
-</div>
-<h3>EVERYONE'S MUSIC<span>+</span></h3>
-<div class="price">$5.00 <small>/ month</small></div>
-<p>Planned premium artist tools:</p>
-<ul>
-<li>Advanced vocal and autotune tools</li>
-<li>Expanded sound and instrument library</li>
-<li>Advanced mixing and mastering tools</li>
-<li>Additional cloud project storage</li>
-<li>Artist insights and profile extras</li>
-</ul>
-<button class="primary full" id="premiumBtn">Membership coming soon</button>
-<small class="fine">Planned price: $5.00 billed monthly with automatic renewal after checkout is activated. No payment is collected on this preview site.</small>
-</div>
-</section>
+      <section class="page" id="page-settings">
+        <p class="eyebrow">CONTROL YOUR ACCOUNT</p><h3>Settings</h3>
+        <div class="panel settings-panel"><h3>Account</h3><p class="muted" id="settingsEmail"></p><div class="setting-row"><div><strong>Private workspace</strong><small>Your saved project records are restricted to your account.</small></div><span class="pill">ON</span></div><div class="setting-row"><div><strong>Sign out</strong><smallSign out of this device.</small></div><button class="outline" id="settingsSignOut">Sign out</button></div></div>
+      </section>
 
-<section class="section faq">
-<div class="eyebrow">GOOD TO KNOW</div>
-<h2>Built around artists.</h2>
-<div class="faq-grid">
-<div><b>Is music creation free?</b><p>Yes. The goal is to keep core music creation and basic sharing free.</p></div>
-<div><b>Do I need Premium?</b><p>No. Membership is optional and intended for extra artist tools.</p></div>
-<div><b>Can I publish worldwide?</b><p>Global publishing requires the production account, media storage, moderation, and distribution features to be completed.</p></div>
-<div><b>Is checkout active?</b><p>Not yet. Payment processing will be connected after the website and owner accounts are set up.</p></div>
-</div>
-</section>
+      <section class="page" id="page-membership">
+        <div class="membership-hero"><p class="eyebrow">LEVEL UP YOUR MUSIC</p><div class="music-plus">EVERYONE'S MUSIC<span>+</span></div><h2>More tools. More possibilities.</h2><div class="price">$5 <small>/ month</small></div><p class="muted">Planned membership · checkout not yet active</p></div>
+        <div class="panel"><h3>Planned Music+ benefits</h3><ul class="benefit-list"><li>Advanced artist tools</li><li>Expanded sound and instrument library</li><li>More project storage</li><li>Advanced mixing and mastering features</li><li>Artist profile extras and insights</li></ul><button class="primary" disabled>Membership coming soon</button></div>
+      </section>
 
-</main>
-
-<footer>
-<a class="brand" href="#home"><span class="mark">E</span><span>EVERYONE'S <b>MUSIC</b></span></a>
-<div>
-<b>OWNED BY RYLO23K</b>
-<small>© <span id="year"></span> EVERYONE'S MUSIC. All rights reserved.</small>
-</div>
-<div class="footlinks">
-<a href="privacy.html">Privacy</a>
-<a href="terms.html">Terms</a>
-<a href="mailto:lahryan0@gmail.com">Contact</a>
-</div>
-</footer>
-
-<div class="modal-backdrop" id="authModal">
-<div class="modal">
-<button class="close" id="closeModal">×</button>
-<div class="eyebrow">YOUR MUSIC JOURNEY</div>
-<h2 id="modalTitle">Create your account</h2>
-<p id="authStatus">Create your free EVERYONE'S MUSIC account.</p>
-<form id="authForm">
-<label>Email<input type="email" id="email" placeholder="you@example.com" required></label>
-<label>Password<input type="password" id="password" placeholder="At least 8 characters" minlength="8" required></label>
-<button class="primary full" type="submit" id="authSubmit">Continue</button>
-</form>
-<small class="fine">Do not enter bank details here. Account authentication will be handled by the configured authentication provider.</small>
-</div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
+      <footer>EVERYONE'S MUSIC · OWNED BY RYLO23K · <a href="mailto:a.legendneversfail6@gmail.com">Contact support</a></footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
 </body>
 </html>
