@@ -48,7 +48,13 @@
         <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="user-mini"><div class="avatar" id="sideAvatar">M</div><div class="user-mini-text"><strong id="sideName">My account</strong><small id="sideEmail">Signed in</small></div></div>
+        <div class="user-mini">
+          <div class="avatar" id="sideAvatar">M</div>
+          <div class="user-mini-text">
+            <strong id="sideName">My account</strong>
+            <small id="sideEmail">Signed in</small>
+          </div>
+        </div>
         <button id="signOut" class="logout">Sign out ↗</button>
       </div>
     </aside>
@@ -56,17 +62,40 @@
     <main class="main">
       <header class="topbar">
         <button id="menuBtn" class="menu-button" aria-label="Open menu">☰</button>
-        <div><span class="eyebrow">YOUR CREATIVE SPACE</span><h2 id="pageTitle">Home</h2></div>
-        <div class="top-right"><span class="online-dot"></span><span class="muted small-text">Your workspace</span><div class="avatar" id="topAvatar">M</div></div>
+        <div>
+          <span class="eyebrow">YOUR CREATIVE SPACE</span>
+          <h2 id="pageTitle">Home</h2>
+        </div>
+        <div class="top-right">
+          <span class="online-dot"></span>
+          <span class="muted small-text">Your workspace</span>
+          <div class="avatar" id="topAvatar">M</div>
+        </div>
       </header>
 
       <section class="page active" id="page-home">
         <div class="welcome-panel">
-          <div><p class="eyebrow">WELCOME TO YOUR WORKSPACE</p><h1>Make something<br><span>that moves people.</span></h1><p class="muted">Your next song starts here.</p><button class="primary" data-page="studio">＋ Open Studio</button></div>
-          <div class="welcome-art"><div class="sound-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>CREATE YOUR SOUND</span></div>
+          <div>
+            <p class="eyebrow">WELCOME TO YOUR WORKSPACE</p>
+            <h1>Make something<br><span>that moves people.</span></h1>
+            <p class="muted">Your next song starts here.</p>
+            <button class="primary" data-page="studio">＋ Open Studio</button>
+          </div>
+          <div class="welcome-art">
+            <div class="sound-bars">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span>CREATE YOUR SOUND</span>
+          </div>
         </div>
-        <div class="section-heading"><div><p class="eyebrow">YOUR WORK</p><h3>Recent projects</h3></div><button class="outline" data-page="library">View library →</button></div>
-        <div id="homeProjects" class="project-grid"><div class="empty-state">Your projects will appear here.</div></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR WORK</p><h3>Recent projects</h3></div>
+          <button class="outline" data-page="library">View library →</button>
+        </div>
+        <div id="homeProjects" class="project-grid">
+          <div class="empty-state">Your projects will appear here.</div>
+        </div>
         <div class="quick-grid">
           <button class="quick-card" data-page="studio"><span>♫</span><strong>Start recording</strong><small>Capture an idea</small></button>
           <button class="quick-card" data-page="library"><span>▤</span><strong>My library</strong><small>See your projects</small></button>
@@ -75,11 +104,23 @@
       </section>
 
       <section class="page" id="page-studio">
-        <div class="section-heading"><div><p class="eyebrow">CREATE YOUR SOUND</p><h3>Music Studio</h3></div><span class="pill">BETA STUDIO</span></div>
+        <div class="section-heading">
+          <div><p class="eyebrow">CREATE YOUR SOUND</p><h3>Music Studio</h3></div>
+          <span class="pill">BETA STUDIO</span>
+        </div>
         <div class="panel studio-panel">
           <label for="projectName">Project name</label>
           <input id="projectName" type="text" placeholder="Name your next track">
-          <div class="studio-screen"><div class="studio-top"><span>YOUR AUDIO WORKSPACE</span><span id="audioState">READY</span></div><div class="waveform" id="waveform"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p id="audioName">Import audio to begin, or record a new idea.</p></div>
+          <div class="studio-screen">
+            <div class="studio-top"><span>YOUR AUDIO WORKSPACE</span><span id="audioState">READY</span></div>
+            <div class="waveform" id="waveform">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <p id="audioName">Import audio to begin, or record a new idea.</p>
+          </div>
           <div class="studio-actions">
             <label class="primary file-button">＋ Import audio<input type="file" id="audioFile" accept="audio/*" hidden></label>
             <button class="outline" id="recordBtn">● Record microphone</button>
@@ -87,30 +128,44 @@
             <button class="outline" id="stopBtn">■ Stop</button>
           </div>
           <audio id="player" controls></audio>
-          <div class="record-note" id="recordStatus">Microphone recording is stored temporarily in this browser. Save your audio file separately.</div>
-          <div class="section-heading save-heading"><div><h3>Save project</h3><p class="muted">Save the project name to your private library.</p></div><button class="primary" id="saveProject">Save project</button></div>
+          <div class="record-note">Microphone recordings are temporary in this browser. Download your audio separately to keep it.</div>
+          <div class="section-heading save-heading">
+            <div><h3>Save project</h3><p class="muted">Save the project name to your private library.</p></div>
+            <button class="primary" id="saveProject">Save project</button>
+          </div>
           <p id="studioStatus" class="status" aria-live="polite"></p>
         </div>
         <p class="muted small-text">Studio beta: this version supports one imported or recorded audio file at a time. It is not yet a full multitrack DAW.</p>
       </section>
 
       <section class="page" id="page-discover">
-        <p class="eyebrow">FIND YOUR NEXT SOUND</p><h3>Discover</h3>
-        <div class="panel"><div class="feature-icon">◎</div><h3>Community is coming together.</h3><p class="muted">Artist feeds, public tracks, likes, comments and following will be added when the community database and audio publishing are ready.</p></div>
+        <p class="eyebrow">FIND YOUR NEXT SOUND</p>
+        <h3>Discover</h3>
+        <div class="panel">
+          <div class="feature-icon">◎</div>
+          <h3>Community is coming together.</h3>
+          <p class="muted">Artist feeds, public tracks, likes, comments and following will be added when the community database and audio publishing are ready.</p>
+        </div>
       </section>
 
       <section class="page" id="page-library">
-        <p class="eyebrow">YOUR CREATIONS</p><h3>My Library</h3>
-        <div id="libraryProjects" class="project-grid"><div class="empty-state">Loading your projects...</div></div>
+        <p class="eyebrow">YOUR CREATIONS</p>
+        <h3>My Library</h3>
+        <div id="libraryProjects" class="project-grid">
+          <div class="empty-state">Loading your projects...</div>
+        </div>
       </section>
 
       <section class="page" id="page-profile">
-        <p class="eyebrow">YOUR ARTIST IDENTITY</p><h3>My Profile</h3>
+        <p class="eyebrow">YOUR ARTIST IDENTITY</p>
+        <h3>My Profile</h3>
         <div class="panel profile-panel">
           <div class="profile-avatar" id="profileAvatar">M</div>
           <form id="profileForm">
-            <label for="artistName">Artist name</label><input id="artistName" maxlength="40" placeholder="Your artist name">
-            <label for="artistBio">Bio</label><textarea id="artistBio" maxlength="300" rows="4" placeholder="Tell people about your music..."></textarea>
+            <label for="artistName">Artist name</label>
+            <input id="artistName" maxlength="40" placeholder="Your artist name">
+            <label for="artistBio">Bio</label>
+            <textarea id="artistBio" maxlength="300" rows="4" placeholder="Tell people about your music..."></textarea>
             <button class="primary" type="submit">Save profile</button>
           </form>
           <p id="profileStatus" class="status"></p>
@@ -118,18 +173,47 @@
       </section>
 
       <section class="page" id="page-settings">
-        <p class="eyebrow">CONTROL YOUR ACCOUNT</p><h3>Settings</h3>
-        <div class="panel settings-panel"><h3>Account</h3><p class="muted" id="settingsEmail"></p><div class="setting-row"><div><strong>Private workspace</strong><small>Your saved project records are restricted to your account.</small></div><span class="pill">ON</span></div><div class="setting-row"><div><strong>Sign out</strong><smallSign out of this device.</small></div><button class="outline" id="settingsSignOut">Sign out</button></div></div>
+        <p class="eyebrow">CONTROL YOUR ACCOUNT</p>
+        <h3>Settings</h3>
+        <div class="panel settings-panel">
+          <h3>Account</h3>
+          <p class="muted" id="settingsEmail"></p>
+          <div class="setting-row">
+            <div><strong>Private workspace</strong><small>Your saved project records are restricted to your account.</small></div>
+            <span class="pill">ON</span>
+          </div>
+          <div class="setting-row">
+            <div><strong>Sign out</strong><small>Sign out of this device.</small></div>
+            <button class="outline" id="settingsSignOut">Sign out</button>
+          </div>
+        </div>
       </section>
 
       <section class="page" id="page-membership">
-        <div class="membership-hero"><p class="eyebrow">LEVEL UP YOUR MUSIC</p><div class="music-plus">EVERYONE'S MUSIC<span>+</span></div><h2>More tools. More possibilities.</h2><div class="price">$5 <small>/ month</small></div><p class="muted">Planned membership · checkout not yet active</p></div>
-        <div class="panel"><h3>Planned Music+ benefits</h3><ul class="benefit-list"><li>Advanced artist tools</li><li>Expanded sound and instrument library</li><li>More project storage</li><li>Advanced mixing and mastering features</li><li>Artist profile extras and insights</li></ul><button class="primary" disabled>Membership coming soon</button></div>
+        <div class="membership-hero">
+          <p class="eyebrow">LEVEL UP YOUR MUSIC</p>
+          <div class="music-plus">EVERYONE'S MUSIC<span>+</span></div>
+          <h2>More tools. More possibilities.</h2>
+          <div class="price">$5 <small>/ month</small></div>
+          <p class="muted">Planned membership · checkout not yet active</p>
+        </div>
+        <div class="panel">
+          <h3>Planned Music+ benefits</h3>
+          <ul class="benefit-list">
+            <li>Advanced artist tools</li>
+            <li>Expanded sound and instrument library</li>
+            <li>More project storage</li>
+            <li>Advanced mixing and mastering features</li>
+            <li>Artist profile extras and insights</li>
+          </ul>
+          <button class="primary" disabled>Membership coming soon</button>
+        </div>
       </section>
 
       <footer>EVERYONE'S MUSIC · OWNED BY RYLO23K · <a href="mailto:a.legendneversfail6@gmail.com">Contact support</a></footer>
     </main>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
