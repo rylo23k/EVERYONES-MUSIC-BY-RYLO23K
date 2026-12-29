@@ -1,299 +1,371 @@
 
-const $ = id => document.getElementById(id);
-
-// ==========================================
-// EVERYONES MUSIC — BY RYLO23K
-// ==========================================
-
-// 1. SUPABASE CONNECTION
 const SUPABASE_URL = "https://xbspmtwyxdfquzgtmywf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_BJmZEJPw-vrGyyQYaCjA3g_pMR6Z2ba";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
 
-// 2. PAGE SETUP
-$("year").textContent = new Date().getFullYear();
+let currentUser = null;
+let isSignup = false;
+let projects = [];
+let mediaRecorder = null;
+let recordedChunks = [];
+let audioUrl = null;
 
-const modal = $("authModal");
-let authMode = "signup";
+const authScreen = $("authScreen");
+const app = $("app");
 
-// 3. OPEN SIGNUP AND LOGIN
-function openAuth(mode) {
-  authMode = mode;
-
-  $("modalTitle").textContent =
-    mode === "signup" ? "Create your account" : "Welcome back";
-
-  $("authSubmit").textContent =
-    mode === "signup" ? "Create account" : "Log in";
-
-  $("authStatus").textContent =
-    mode === "signup"
-      ? "Create your free EVERYONES MUSIC account."
-      : "Log in to your EVERYONES MUSIC account.";
-
-  modal.classList.add("show");
+function status(id, message, error = false) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("error", error);
 }
 
-$("signupOpen").onclick = () => openAuth("signup");
-$("loginOpen").onclick = () => openAuth("login");
+function initials(name) {
+  return (name || "M").trim().charAt(0).toUpperCase();
+}
 
-$("closeModal").onclick = () => {
-  modal.classList.remove("show");
-};
+function showApp() {
+  authScreen.classList.add("hidden");
+  app.classList.remove("hidden");
+}
 
-modal.addEventListener("click", e => {
-  if (e.target === modal) {
-    modal.classList.remove("show");
+function showAuth() {
+  app.classList.add("hidden");
+  authScreen.classList.remove("hidden");
+}
+
+function goToPage(page) {
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.page === page));
+  const target = $("page-" + page);
+  if (target) target.classList.add("active");
+
+  const titles = {
+    home: "Home",
+    studio: "Studio",
+    discover: "Discover",
+    library: "My Library",
+    profile: "My Profile",
+    settings: "Settings",
+    membership: "EVERYONE'S MUSIC+"
+  };
+  $("pageTitle").textContent = titles[page] || "Home";
+  $("sidebar").classList.remove("open");
+
+  if (page === "library" || page === "home") loadProjects();
+  if (page === "profile") loadProfile();
+  if (page === "settings") $("settingsEmail").textContent = currentUser?.email || "";
+}
+
+document.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-page]");
+  if (pageButton) {
+    event.preventDefault();
+    goToPage(pageButton.dataset.page);
   }
 });
 
-// 4. SUPABASE ACCOUNT SIGNUP AND LOGIN
-$("authForm").addEventListener("submit", async e => {
-  e.preventDefault();
+$("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 
+function setAuthMode(signup) {
+  isSignup = signup;
+  $("authSubmit").textContent = signup ? "Create account" : "Sign in";
+  $("authMode").textContent = signup ? "Sign in instead" : "Create an account";
+  $("authPrompt").textContent = signup ? "Already have an account?" : "New here?";
+  $("password").autocomplete = signup ? "new-password" : "current-password";
+  status("authStatus", "");
+}
+
+$("authMode").addEventListener("click", () => setAuthMode(!isSignup));
+
+$("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
   const email = $("email").value.trim();
   const password = $("password").value;
-  const submit = $("authSubmit");
-  const status = $("authStatus");
-
-  submit.disabled = true;
-  submit.textContent = "Please wait...";
+  $("authSubmit").disabled = true;
+  status("authStatus", isSignup ? "Creating your account..." : "Signing in...");
 
   try {
     let result;
-
-    if (authMode === "signup") {
-      result = await supabaseClient.auth.signUp({
-        email: email,
-        password: password
+    if (isSignup) {
+      result = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: "https://rylo23k.github.io/EVERYONE-S-MUSIC-Owned-by-RYLO23K/"
+        }
       });
     } else {
-      result = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
+      result = await db.auth.signInWithPassword({ email, password });
     }
 
-    if (result.error) {
-      throw result.error;
-    }
+    if (result.error) throw result.error;
 
-    if (authMode === "signup" && !result.data.session) {
-      status.textContent =
-        "Account created! Check your email for a confirmation link before logging in.";
+    if (isSignup && !result.data.session) {
+      status("authStatus", "Account created. Check your email to confirm your address, then return here to sign in.");
+    } else if (result.data.session) {
+      currentUser = result.data.user;
+      await enterWorkspace();
     } else {
-      status.textContent =
-        "Welcome to EVERYONES MUSIC! You are signed in.";
-
-      setTimeout(() => {
-        modal.classList.remove("show");
-      }, 1800);
+      status("authStatus", "Please check your email and sign in.");
     }
-
   } catch (error) {
-    status.textContent =
-      error.message || "Something went wrong. Please try again.";
+    status("authStatus", error.message || "Authentication failed.", true);
   } finally {
-    submit.disabled = false;
-
-    submit.textContent =
-      authMode === "signup" ? "Create account" : "Log in";
+    $("authSubmit").disabled = false;
   }
 });
 
-// 5. EVERYONES MUSIC+ MEMBERSHIP
-$("premiumBtn").onclick = () => {
-  alert(
-    "EVERYONES MUSIC+ is planned at $5.00/month with automatic renewal. Payment checkout is not connected yet."
-  );
-};
-
-// 6. NEW PROJECT
-$("newProject").onclick = () => {
-  if (
-    confirm("Start a new local demo project? Unsaved audio will be cleared.")
-  ) {
-    audio.pause();
-    audio.removeAttribute("src");
-    audio.load();
-
-    $("wave").getContext("2d").clearRect(
-      0,
-      0,
-      $("wave").width,
-      $("wave").height
-    );
-
-    $("waveHint").style.display = "grid";
-  }
-};
-
-// 7. TRACK CREATION
-let tracks = 1;
-
-$("addTrack").onclick = () => {
-  tracks++;
-
-  $("trackCount").textContent = tracks;
-
-  const el = document.createElement("div");
-  el.className = "track-row";
-
-  el.innerHTML =
-    '<span class="track-color"></span>' +
-    '<div><b>Audio track ' + tracks + '</b>' +
-    '<small>Empty track</small></div>' +
-    '<span>•••</span>';
-
-  $("trackCount").parentElement.after(el);
-};
-
-// 8. AUDIO PLAYER
-const audio = $("player");
-let audioUrl = null;
-
-$("audioFile").addEventListener("change", e => {
-  const f = e.target.files[0];
-
-  if (!f) return;
-
-  if (audioUrl) {
-    URL.revokeObjectURL(audioUrl);
-  }
-
-  audioUrl = URL.createObjectURL(f);
-  audio.src = audioUrl;
-  audio.hidden = false;
-
-  $("waveHint").style.display = "none";
-
-  const canvas = $("wave");
-  const ctx = canvas.getContext("2d");
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = "#a5ff65";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-
-  for (let x = 0; x < canvas.width; x += 4) {
-    const y =
-      canvas.height / 2 +
-      (Math.sin(x * 0.07) * Math.sin(x * 0.013) * 38) +
-      (Math.random() * 12 - 6);
-
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y + 2);
-  }
-
-  ctx.stroke();
-});
-
-// 9. PLAY AND STOP
-$("playBtn").onclick = () => {
-  audio.play().catch(() => {
-    alert("Import an audio file first.");
-  });
-};
-
-$("stopBtn").onclick = () => {
-  audio.pause();
-  audio.currentTime = 0;
-};
-
-// 10. MICROPHONE RECORDING
-let recorder;
-let chunks = [];
-
-$("recordBtn").onclick = async () => {
-  try {
-    if (recorder && recorder.state === "recording") {
-      recorder.stop();
-      $("recordBtn").textContent = "● Record mic";
-      return;
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true
-    });
-
-    recorder = new MediaRecorder(stream);
-    chunks = [];
-
-    recorder.ondataavailable = e => {
-      chunks.push(e.data);
-    };
-
-    recorder.onstop = () => {
-      const blob = new Blob(chunks, {
-        type: "audio/webm"
-      });
-
-      const url = URL.createObjectURL(blob);
-
-      audio.src = url;
-      audio.hidden = false;
-
-      $("waveHint").style.display = "none";
-
-      stream.getTracks().forEach(t => t.stop());
-    };
-
-    recorder.start();
-
-    $("recordBtn").textContent = "■ Stop recording";
-
-  } catch (err) {
-    alert(
-      "Microphone access was unavailable. Use a secure HTTPS website and allow microphone access."
-    );
-  }
-};
-
-// 11. PROJECT METADATA EXPORT
-$("exportBtn").onclick = () => {
-  const data = {
-    platform: "EVERYONE'S MUSIC",
-    project: "Untitled project",
-    tracks: tracks,
-    createdAt: new Date().toISOString(),
-    note: "This is project metadata only. Audio export and cloud saving are not included in this starter."
-  };
-
-  const a = document.createElement("a");
-
-  a.href = URL.createObjectURL(
-    new Blob(
-      [JSON.stringify(data, null, 2)],
-      { type: "application/json" }
-    )
-  );
-
-  a.download = "everyones-music-project.json";
-  a.click();
-
-  URL.revokeObjectURL(a.href);
-};
-
-// 12. MOBILE NAVIGATION
-$("menuBtn").onclick = () => {
-  document.querySelector(".top nav").classList.toggle("mobile-open");
-};
-
-// 13. DECORATIVE WAVEFORM
-const bars = document.querySelector(".bars");
-
-for (let i = 0; i < 62; i++) {
-  const b = document.createElement("i");
-
-  b.style.setProperty(
-    "--h",
-    (12 + Math.random() * 85) + "%"
-  );
-
-  bars.appendChild(b);
+async function enterWorkspace() {
+  if (!currentUser) return;
+  showApp();
+  $("sideEmail").textContent = currentUser.email || "";
+  $("settingsEmail").textContent = currentUser.email || "";
+  await loadProfile();
+  await loadProjects();
+  goToPage("home");
 }
+
+async function signOut() {
+  const { error } = await db.auth.signOut();
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  currentUser = null;
+  showAuth();
+}
+
+$("signOut").addEventListener("click", signOut);
+$("settingsSignOut").addEventListener("click", signOut);
+
+db.auth.onAuthStateChange(async (_event, session) => {
+  if (session?.user) {
+    currentUser = session.user;
+    await enterWorkspace();
+  } else {
+    currentUser = null;
+    showAuth();
+  }
+});
+
+async function loadProfile() {
+  if (!currentUser) return;
+  const { data, error } = await db
+    .from("profiles")
+    .select("artist_name,bio")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    status("profileStatus", "Profile table needs setup in Supabase.", true);
+    return;
+  }
+
+  const name = data?.artist_name || currentUser.email?.split("@")[0] || "My account";
+  $("artistName").value = data?.artist_name || "";
+  $("artistBio").value = data?.bio || "";
+  $("sideName").textContent = name;
+  $("sideAvatar").textContent = initials(name);
+  $("topAvatar").textContent = initials(name);
+  $("profileAvatar").textContent = initials(name);
+}
+
+$("profileForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!currentUser) return;
+
+  const artist_name = $("artistName").value.trim();
+  const bio = $("artistBio").value.trim();
+
+  if (!artist_name) {
+    status("profileStatus", "Please enter an artist name.", true);
+    return;
+  }
+
+  const { error } = await db.from("profiles").upsert({
+    id: currentUser.id,
+    artist_name,
+    bio,
+    updated_at: new Date().toISOString()
+  });
+
+  if (error) {
+    status("profileStatus", error.message, true);
+    return;
+  }
+
+  $("sideName").textContent = artist_name;
+  $("sideAvatar").textContent = initials(artist_name);
+  $("topAvatar").textContent = initials(artist_name);
+  $("profileAvatar").textContent = initials(artist_name);
+  status("profileStatus", "Profile saved.");
+});
+
+async function loadProjects() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("projects")
+    .select("id,title,created_at")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("homeProjects").innerHTML = '<div class="empty-state">Project database needs setup. Follow the Supabase SQL step below.</div>';
+    $("libraryProjects").innerHTML = '<div class="empty-state">Project database needs setup. Follow the Supabase SQL step below.</div>';
+    return;
+  }
+
+  projects = data || [];
+  renderProjects();
+}
+
+function projectCard(project) {
+  const card = document.createElement("article");
+  card.className = "project-card";
+
+  const art = document.createElement("div");
+  art.className = "project-art";
+  art.textContent = "♫";
+
+  const title = document.createElement("h4");
+  title.textContent = project.title;
+
+  const date = document.createElement("small");
+  date.textContent = new Date(project.created_at).toLocaleDateString();
+
+  const remove = document.createElement("button");
+  remove.className = "outline";
+  remove.textContent = "Delete project";
+  remove.addEventListener("click", () => deleteProject(project.id));
+
+  card.append(art, title, date, remove);
+  return card;
+}
+
+function renderProjects() {
+  $("homeProjects").replaceChildren();
+  $("libraryProjects").replaceChildren();
+
+  if (!projects.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = "No saved projects yet. Open Studio to start creating.";
+    $("homeProjects").append(empty.cloneNode(true));
+    $("libraryProjects").append(empty);
+    return;
+  }
+
+  projects.forEach(project => {
+    $("homeProjects").append(projectCard(project));
+    $("libraryProjects").append(projectCard(project));
+  });
+}
+
+$("saveProject").addEventListener("click", async () => {
+  if (!currentUser) return;
+  const title = $("projectName").value.trim();
+
+  if (!title) {
+    status("studioStatus", "Give your project a name first.", true);
+    return;
+  }
+
+  $("saveProject").disabled = true;
+  const { error } = await db.from("projects").insert({
+    user_id: currentUser.id,
+    title
+  });
+  $("saveProject").disabled = false;
+
+  if (error) {
+    status("studioStatus", error.message, true);
+    return;
+  }
+
+  status("studioStatus", "Project saved to your private library.");
+  await loadProjects();
+});
+
+async function deleteProject(id) {
+  if (!confirm("Delete this project from your library?")) return;
+  const { error } = await db.from("projects").delete().eq("id", id);
+  if (error) {
+    alert(error.message);
+    return;
+  }
+  await loadProjects();
+}
+
+$("audioFile").addEventListener("change", event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = URL.createObjectURL(file);
+  $("player").src = audioUrl;
+  $("audioName").textContent = file.name;
+  $("audioState").textContent = "AUDIO LOADED";
+  if (!$("projectName").value) {
+    $("projectName").value = file.name.replace(/\.[^/.]+$/, "");
+  }
+});
+
+$("playBtn").addEventListener("click", async () => {
+  if (!$("player").src) {
+    status("studioStatus", "Import an audio file or record something first.", true);
+    return;
+  }
+  try {
+    await $("player").play();
+  } catch (error) {
+    status("studioStatus", "Unable to play this audio file.", true);
+  }
+});
+
+$("stopBtn").addEventListener("click", () => {
+  $("player").pause();
+  $("player").currentTime = 0;
+});
+
+$("recordBtn").addEventListener("click", async () => {
+  if (mediaRecorder?.state === "recording") {
+    mediaRecorder.stop();
+    $("recordBtn").textContent = "● Record microphone";
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    status("studioStatus", "Microphone recording is not supported in this browser.", true);
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size) recordedChunks.push(event.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      audioUrl = URL.createObjectURL(blob);
+      $("player").src = audioUrl;
+      $("audioName").textContent = "New microphone recording";
+      $("audioState").textContent = "RECORDING READY";
+      stream.getTracks().forEach(track => track.stop());
+      status("studioStatus", "Recording ready. Play it or save the project name.");
+    };
+
+    mediaRecorder.start();
+    $("recordBtn").textContent = "■ Stop recording";
+    status("studioStatus", "Recording... Press Stop recording when finished.");
+  } catch (error) {
+    status("studioStatus", "Microphone permission was denied or unavailable.", true);
+  }
+});
